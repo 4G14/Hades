@@ -1,0 +1,62 @@
+---
+# ============================================================
+# Rôle : hyperv_vms
+# Dépose le CSV et le script PS1, puis crée les VM
+# ============================================================
+
+- name: Créer le dossier scripts sur l'hôte Hyper-V
+  ansible.windows.win_file:
+    path: "{{ hyperv_root }}\\scripts"
+    state: directory
+
+- name: Copier le fichier CSV des VM
+  ansible.windows.win_copy:
+    src:   VMs_G2.csv
+    dest:  "{{ csv_remote }}"
+    force: yes
+
+- name: Copier le script de création des VM
+  ansible.windows.win_copy:
+    src:   02_create_vms.ps1
+    dest:  "{{ hyperv_root }}\\scripts\\02_create_vms.ps1"
+    force: yes
+
+- name: Vérifier si KAHN-G2-SRV1 existe déjà
+  ansible.windows.win_shell: |
+    (Get-VM -Name "KAHN-G2-SRV1" -ErrorAction SilentlyContinue) -ne $null
+  register: vm_srv1_exists
+  changed_when: false
+
+- name: Vérifier si KAHN-G2-RTR existe déjà
+  ansible.windows.win_shell: |
+    (Get-VM -Name "KAHN-G2-RTR" -ErrorAction SilentlyContinue) -ne $null
+  register: vm_rtr_exists
+  changed_when: false
+
+- name: Exécuter le script de création des VM
+  ansible.windows.win_powershell:
+    script: |
+      & "{{ hyperv_root }}\scripts\02_create_vms.ps1" `
+          -CsvPath "{{ csv_remote }}" `
+          -IsoPath "{{ iso_path }}"
+  register: vms_result
+  when: >
+    (vm_srv1_exists.stdout | trim == "False") or
+    (vm_rtr_exists.stdout  | trim == "False")
+
+- name: Afficher la sortie du script
+  ansible.builtin.debug:
+    var: vms_result.output
+  when: vms_result is not skipped
+
+- name: Lister toutes les VM Hyper-V
+  ansible.windows.win_shell: |
+    Get-VM | Select-Object Name, State, Generation,
+      @{N="RAM_GB";E={[math]::Round($_.MemoryStartup/1GB,1)}},
+      ProcessorCount | ConvertTo-Json
+  register: vm_list
+  changed_when: false
+
+- name: Afficher la liste des VM
+  ansible.builtin.debug:
+    msg: "{{ vm_list.stdout | from_json }}"

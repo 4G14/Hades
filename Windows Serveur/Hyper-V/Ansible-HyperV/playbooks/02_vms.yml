@@ -1,0 +1,9 @@
+---
+# Playbook partiel — Création des VM uniquement
+# Usage : ansible-playbook playbooks/02_vms.yml --ask-vault-pass
+
+- name: "Création des VM Hyper-V depuis le CSV"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - hyperv_vms

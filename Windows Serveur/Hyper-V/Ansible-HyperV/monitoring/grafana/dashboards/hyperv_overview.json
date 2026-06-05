@@ -1,0 +1,262 @@
+{
+  "title": "HyperV G2 — Vue d'ensemble",
+  "uid": "hyperv-g2-overview",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-1h", "to": "now" },
+  "tags": ["hyperv", "windows", "g2"],
+  "templating": {
+    "list": [
+      {
+        "name": "instance",
+        "type": "query",
+        "label": "Hôte",
+        "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+        "query": "label_values(windows_os_info, hostname)",
+        "multi": true,
+        "includeAll": true,
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Hôtes actifs",
+      "gridPos": { "x": 0, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "count(up{job=~'hyperv-host|vms-windows'} == 1)",
+          "legendFormat": "En ligne"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "red",   "value": 0 },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Hôtes hors ligne",
+      "gridPos": { "x": 4, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "count(up{job=~'hyperv-host|vms-windows'} == 0) OR vector(0)",
+          "legendFormat": "Hors ligne"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "green", "value": 0 },
+              { "color": "red",   "value": 1 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Alertes actives",
+      "gridPos": { "x": 8, "y": 0, "w": 4, "h": 4 },
+      "targets": [
+        {
+          "expr": "count(ALERTS{alertstate='firing'}) OR vector(0)",
+          "legendFormat": "Alertes"
+        }
+      ],
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"] },
+        "colorMode": "background",
+        "graphMode": "none"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "steps": [
+              { "color": "green",  "value": 0 },
+              { "color": "orange", "value": 1 },
+              { "color": "red",    "value": 3 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "CPU — Tous les hôtes (%)",
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "100 - (avg by (hostname) (rate(windows_cpu_time_total{mode='idle', hostname=~'$instance'}[2m])) * 100)",
+          "legendFormat": "{{ hostname }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              { "color": "green",  "value": 0  },
+              { "color": "orange", "value": 70 },
+              { "color": "red",    "value": 90 }
+            ]
+          },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "RAM libre — Tous les hôtes (GB)",
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "windows_os_physical_memory_free_bytes{hostname=~'$instance'} / 1073741824",
+          "legendFormat": "{{ hostname }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "GB",
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "table",
+      "title": "État des hôtes Windows",
+      "gridPos": { "x": 0, "y": 12, "w": 24, "h": 8 },
+      "targets": [
+        {
+          "expr": "windows_os_info",
+          "legendFormat": "",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "100 - (avg by (hostname) (rate(windows_cpu_time_total{mode='idle'}[5m])) * 100)",
+          "legendFormat": "CPU%",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "windows_os_physical_memory_free_bytes / 1073741824",
+          "legendFormat": "RAM libre GB",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "windows_os_info",
+          "legendFormat": "Uptime",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [{ "displayName": "hostname" }]
+      },
+      "transformations": [
+        { "id": "merge", "options": {} },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "hostname":  "Hostname",
+              "Value #B":  "CPU %",
+              "Value #C":  "RAM libre (GB)"
+            },
+            "excludeByName": {
+              "Time": true, "__name__": true, "job": true,
+              "instance": true, "Value #A": true, "Value #D": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "type": "timeseries",
+      "title": "Trafic réseau — HYPERV1 (MB/s)",
+      "gridPos": { "x": 0, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "rate(windows_net_bytes_received_total{hostname='HYPERV1'}[2m]) / 1048576",
+          "legendFormat": "↓ {{ nic }}"
+        },
+        {
+          "expr": "rate(windows_net_bytes_sent_total{hostname='HYPERV1'}[2m]) / 1048576",
+          "legendFormat": "↑ {{ nic }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "MB/s",
+          "custom": { "lineWidth": 2, "fillOpacity": 5 }
+        }
+      }
+    },
+    {
+      "id": 31,
+      "type": "timeseries",
+      "title": "Espace disque libre — HYPERV1 (%)",
+      "gridPos": { "x": 12, "y": 20, "w": 12, "h": 8 },
+      "targets": [
+        {
+          "expr": "(windows_logical_disk_free_bytes{hostname='HYPERV1', volume!~'HarddiskVolume.*'} / windows_logical_disk_size_bytes{hostname='HYPERV1', volume!~'HarddiskVolume.*'}) * 100",
+          "legendFormat": "{{ volume }}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              { "color": "red",    "value": 0  },
+              { "color": "orange", "value": 15 },
+              { "color": "green",  "value": 25 }
+            ]
+          },
+          "custom": { "lineWidth": 2, "fillOpacity": 10 }
+        }
+      }
+    }
+  ]
+}

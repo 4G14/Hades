@@ -1,0 +1,47 @@
+---
+# ============================================================
+# Rôle : hyperv_network
+# Reconnecte les NIC de G2-CL1, G2-DC1, G2-DC2 vers SWITCH-LAN-VM2
+# ============================================================
+
+- name: Copier le script de reconnexion NIC
+  ansible.windows.win_copy:
+    src:   03_reconnect_nics.ps1
+    dest:  "{{ hyperv_root }}\\scripts\\03_reconnect_nics.ps1"
+    force: yes
+
+- name: Reconnecter les cartes réseau des VM existantes
+  ansible.windows.win_powershell:
+    script: |
+      $vms    = @("{{ vms_to_reconnect | join('", "') }}")
+      $switch = "{{ switch_lan.name }}"
+      & "{{ hyperv_root }}\scripts\03_reconnect_nics.ps1" `
+          -VMNames $vms `
+          -TargetSwitch $switch
+  register: reconnect_result
+
+- name: Afficher le résultat de la reconnexion
+  ansible.builtin.debug:
+    var: reconnect_result.output
+
+- name: Vérifier la connectivité switch pour chaque VM
+  ansible.windows.win_shell: |
+    $results = @()
+    foreach ($vm in @("{{ vms_to_reconnect | join('", "') }}")) {
+        $nics = Get-VMNetworkAdapter -VMName $vm -ErrorAction SilentlyContinue
+        foreach ($nic in $nics) {
+            $results += [PSCustomObject]@{
+                VM        = $vm
+                NIC       = $nic.Name
+                Switch    = $nic.SwitchName
+                Connected = ($nic.SwitchName -eq "{{ switch_lan.name }}")
+            }
+        }
+    }
+    $results | ConvertTo-Json
+  register: nic_check
+  changed_when: false
+
+- name: Afficher l'état des connexions
+  ansible.builtin.debug:
+    msg: "{{ nic_check.stdout | from_json }}"

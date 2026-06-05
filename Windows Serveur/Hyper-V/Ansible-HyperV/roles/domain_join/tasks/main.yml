@@ -1,0 +1,55 @@
+---
+# ============================================================
+# Rôle : domain_join
+# Joint KAHN-G2-SRV1 et KAHN-G2-RTR au domaine G2-KAHN.local
+# Ce rôle cible le groupe 'vm_nouvelles' (pas l'hôte Hyper-V)
+# ============================================================
+
+- name: Copier le script de jonction domaine
+  ansible.windows.win_copy:
+    src:   04_domain_join.ps1
+    dest:  "C:\\scripts\\04_domain_join.ps1"
+    force: yes
+
+- name: Configurer le DNS vers le contrôleur de domaine
+  ansible.windows.win_dns_client:
+    adapter_names: "*"
+    ipv4_addresses:
+      - "{{ dns_primary }}"
+      - "{{ dns_secondary }}"
+
+- name: Vérifier si la machine est déjà dans le domaine
+  ansible.windows.win_shell: |
+    (Get-WmiObject Win32_ComputerSystem).Domain
+  register: current_domain
+  changed_when: false
+
+- name: Joindre la machine au domaine {{ domain_name }}
+  ansible.windows.win_domain_membership:
+    dns_domain_name: "{{ domain_name }}"
+    domain_admin_user:     "{{ domain_name }}\\Administrateur"
+    domain_admin_password: "{{ vault_domain_password }}"
+    state: domain
+  register: domain_join_result
+  when: current_domain.stdout | trim | lower != domain_name | lower
+
+- name: Redémarrer la VM après jonction domaine
+  ansible.windows.win_reboot:
+    reboot_timeout: 300
+    post_reboot_delay: 30
+  when: domain_join_result is changed
+
+- name: Vérifier la jonction au domaine
+  ansible.windows.win_shell: |
+    $cs = Get-WmiObject Win32_ComputerSystem
+    [PSCustomObject]@{
+        Hostname  = $cs.Name
+        Domain    = $cs.Domain
+        PartOfDomain = $cs.PartOfDomain
+    } | ConvertTo-Json
+  register: domain_check
+  changed_when: false
+
+- name: Afficher le résultat
+  ansible.builtin.debug:
+    msg: "{{ domain_check.stdout | from_json }}"

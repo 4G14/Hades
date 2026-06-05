@@ -1,0 +1,10 @@
+---
+# Playbook partiel — Jonction domaine uniquement
+# Prérequis : Windows Server 2022 installé sur KAHN-G2-SRV1 et KAHN-G2-RTR
+# Usage : ansible-playbook playbooks/04_domain_join.yml --ask-vault-pass
+
+- name: "Jonction des VM au domaine G2-KAHN.local"
+  hosts: vm_nouvelles
+  gather_facts: false
+  roles:
+    - domain_join

@@ -1,0 +1,49 @@
+# ─── macOS ────────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# ─── Windows ──────────────────────────────────────────────────────────────────
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ─── Secrets / environnement ──────────────────────────────────────────────────
+.env
+# .env.example est conservé volontairement
+
+# ─── Python / Streamlit ───────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# ─── Ansible ──────────────────────────────────────────────────────────────────
+*.retry
+
+# ─── Résultats d'audit (données générées — dossiers horodatés) ────────────────
+# Décommente si tu ne veux pas versionner les sorties d'audit :
+Windows Serveur/Audits/Audit_AD/*/
+Windows Serveur/Audits/Audit_DHCP/*/
+Windows Serveur/Audits/Audit_DNS/*/
+
+# Logs d'audit (toujours ignorés)
+_audit_*.log
+*.log
+
+# ─── PDF (supports de cours volumineux) ───────────────────────────────────────
+# Décommente si tu ne veux pas les versionner :
+# *.pdf
+
+# ─── Éditeurs / IDE ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

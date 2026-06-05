@@ -1,0 +1,89 @@
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  scrape_timeout:      10s
+  external_labels:
+    environment: "hyperv-g2"
+    groupe:      "G2"
+
+# Règles d'alertes
+rule_files:
+  - "alerts.yml"
+
+# ============================================================
+# Cibles de scraping
+# ============================================================
+scrape_configs:
+
+  # Prometheus lui-même
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Hôte Docker (Node Exporter)
+  - job_name: "node-exporter"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+    relabel_configs:
+      - target_label: instance
+        replacement:  "docker-host"
+
+  # --------------------------------------------------------
+  # HYPERV1 — windows_exporter (port 9182 par défaut)
+  # Installe windows_exporter via le rôle Ansible
+  # --------------------------------------------------------
+  - job_name: "hyperv-host"
+    scrape_interval: 30s
+    static_configs:
+      - targets: ["192.168.100.2:9182"]
+        labels:
+          role:     "hyperv-host"
+          hostname: "HYPERV1"
+          groupe:   "G2"
+    # Collecteurs activés côté windows_exporter :
+    # cpu, memory, logical_disk, net, os, service, hyper-v
+
+  # --------------------------------------------------------
+  # VM Windows — windows_exporter sur chaque VM
+  # --------------------------------------------------------
+  - job_name: "vms-windows"
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - "10.31.2.11:9182"    # G2-DC1
+          - "10.31.2.12:9182"    # G2-DC2
+          - "10.31.2.20:9182"    # G2-CL1
+          - "10.31.2.33:9182"    # KAHN-G2-SRV1
+          - "10.31.2.254:9182"   # KAHN-G2-RTR
+    relabel_configs:
+      - source_labels: [__address__]
+        regex: "10\\.31\\.2\\.11:.*"
+        target_label: hostname
+        replacement:  "G2-DC1"
+      - source_labels: [__address__]
+        regex: "10\\.31\\.2\\.12:.*"
+        target_label: hostname
+        replacement:  "G2-DC2"
+      - source_labels: [__address__]
+        regex: "10\\.31\\.2\\.20:.*"
+        target_label: hostname
+        replacement:  "G2-CL1"
+      - source_labels: [__address__]
+        regex: "10\\.31\\.2\\.33:.*"
+        target_label: hostname
+        replacement:  "KAHN-G2-SRV1"
+      - source_labels: [__address__]
+        regex: "10\\.31\\.2\\.254:.*"
+        target_label: hostname
+        replacement:  "KAHN-G2-RTR"
+      - target_label: groupe
+        replacement:  "G2"
+
+  # --------------------------------------------------------
+  # Streamlit app (métriques custom si exposées)
+  # --------------------------------------------------------
+  - job_name: "hyperv-manager"
+    static_configs:
+      - targets: ["hyperv-manager:8501"]
+    metrics_path: "/_stcore/metrics"
+    honor_labels: true

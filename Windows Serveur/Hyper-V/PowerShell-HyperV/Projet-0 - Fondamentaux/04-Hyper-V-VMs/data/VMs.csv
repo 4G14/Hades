@@ -1,0 +1,2 @@
+VMName,Generation,ProcessorCount,MemoryStartupBytes,MemoryMinimumBytes,MemoryMaximumBytes,VHDSizeBytes,SwitchLAN1,SwitchLAN2,VMPath
+G2-RTR1,2,2,2GB,512MB,4GB,127GB,SWITCH-VM-LAN,SWITCH-VM-WAN,C:\HYPERV

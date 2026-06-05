@@ -1,0 +1,93 @@
+groups:
+
+  # ============================================================
+  # Alertes — Disponibilité des hôtes
+  # ============================================================
+  - name: availability
+    rules:
+
+      - alert: HostDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary:     "Hôte {{ $labels.instance }} injoignable"
+          description: "Le collecteur {{ $labels.job }} sur {{ $labels.instance }} ne répond plus depuis 2 minutes."
+
+      - alert: WindowsExporterDown
+        expr: up{job=~"hyperv-host|vms-windows"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary:     "windows_exporter injoignable sur {{ $labels.hostname }}"
+          description: "Impossible de scraper {{ $labels.instance }}. Vérifier que le service windows_exporter est démarré."
+
+  # ============================================================
+  # Alertes — Ressources Windows / Hyper-V
+  # ============================================================
+  - name: windows_resources
+    rules:
+
+      - alert: HighCPUUsage
+        expr: |
+          100 - (avg by (instance, hostname) (
+            rate(windows_cpu_time_total{mode="idle"}[5m])
+          ) * 100) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary:     "CPU élevé sur {{ $labels.hostname }}"
+          description: "Utilisation CPU > 90% pendant 5 min sur {{ $labels.hostname }} ({{ $value | printf \"%.1f\" }}%)"
+
+      - alert: LowMemory
+        expr: |
+          (windows_os_physical_memory_free_bytes /
+           windows_cs_physical_memory_bytes) * 100 < 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary:     "Mémoire faible sur {{ $labels.hostname }}"
+          description: "Moins de 10% de RAM libre sur {{ $labels.hostname }} ({{ $value | printf \"%.1f\" }}% libre)"
+
+      - alert: CriticalMemory
+        expr: |
+          (windows_os_physical_memory_free_bytes /
+           windows_cs_physical_memory_bytes) * 100 < 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary:     "RAM critique sur {{ $labels.hostname }}"
+          description: "Moins de 5% de RAM libre sur {{ $labels.hostname }} !"
+
+      - alert: DiskSpaceLow
+        expr: |
+          (windows_logical_disk_free_bytes{volume!~"HarddiskVolume.*"} /
+           windows_logical_disk_size_bytes{volume!~"HarddiskVolume.*"}) * 100 < 15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary:     "Espace disque faible sur {{ $labels.hostname }}:{{ $labels.volume }}"
+          description: "Moins de 15% d'espace libre sur {{ $labels.hostname }} volume {{ $labels.volume }} ({{ $value | printf \"%.1f\" }}%)"
+
+  # ============================================================
+  # Alertes — Services Windows critiques
+  # ============================================================
+  - name: windows_services
+    rules:
+
+      - alert: CriticalServiceDown
+        expr: |
+          windows_service_state{state="running",
+            name=~"adws|dns|kdc|netlogon|w32tm|winrm"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary:     "Service critique arrêté sur {{ $labels.hostname }}"
+          description: "Le service {{ $labels.name }} n'est plus en état 'running' sur {{ $labels.hostname }}."

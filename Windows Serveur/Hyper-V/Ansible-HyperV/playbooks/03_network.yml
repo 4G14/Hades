@@ -1,0 +1,9 @@
+---
+# Playbook partiel — Reconnexion NIC uniquement
+# Usage : ansible-playbook playbooks/03_network.yml --ask-vault-pass
+
+- name: "Reconnexion des NIC vers SWITCH-LAN-VM2"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - hyperv_network

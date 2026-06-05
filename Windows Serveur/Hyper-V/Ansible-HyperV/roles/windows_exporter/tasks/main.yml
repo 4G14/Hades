@@ -1,0 +1,102 @@
+---
+# ============================================================
+# Rôle : windows_exporter
+# Installe windows_exporter comme service Windows sur :
+#   - L'hôte Hyper-V   (avec collecteur hyper-v)
+#   - Les VM Windows   (sans collecteur hyper-v)
+# ============================================================
+
+- name: Créer le dossier temporaire
+  ansible.windows.win_file:
+    path: "C:\\Temp"
+    state: directory
+
+- name: Vérifier si windows_exporter est déjà installé
+  ansible.windows.win_service:
+    name: windows_exporter
+  register: service_check
+  failed_when: false
+  changed_when: false
+
+- name: Afficher l'état du service
+  ansible.builtin.debug:
+    msg: >
+      windows_exporter :
+      {{ 'déjà installé (state: ' + service_check.state + ')' if service_check.exists else 'non installé' }}
+
+# ---- Téléchargement du MSI ----
+- name: Télécharger windows_exporter MSI
+  ansible.windows.win_get_url:
+    url:  "{{ windows_exporter_download_url }}"
+    dest: "{{ windows_exporter_msi_dest }}"
+    force: false          # Ne re-télécharge pas si déjà présent
+  when: not service_check.exists
+  register: download_result
+
+# ---- Installation ----
+- name: Déterminer les collecteurs selon le type de machine
+  ansible.builtin.set_fact:
+    wex_collectors: >-
+      {{ windows_exporter_collectors_hyperv
+         if inventory_hostname in groups['hyperv_hosts']
+         else windows_exporter_collectors_vm }}
+
+- name: Installer windows_exporter via MSI
+  ansible.windows.win_package:
+    path:      "{{ windows_exporter_msi_dest }}"
+    state:     present
+    arguments: >
+      /quiet
+      ENABLED_COLLECTORS="{{ wex_collectors }}"
+      LISTEN_PORT="{{ windows_exporter_port }}"
+  when: not service_check.exists
+  register: install_result
+  notify:
+    - Démarrer windows_exporter
+    - Ouvrir le port pare-feu
+
+# ---- Mise à jour de la configuration si déjà installé ----
+- name: Reconfigurer les collecteurs (si déjà installé)
+  ansible.windows.win_regedit:
+    path:  'HKLM:\SYSTEM\CurrentControlSet\Services\windows_exporter\Parameters'
+    name:  Collectors
+    data:  "{{ wex_collectors }}"
+    type:  string
+  when: service_check.exists
+  notify: Redémarrer windows_exporter
+
+# ---- Règle pare-feu ----
+- name: Ouvrir le port {{ windows_exporter_port }} dans le pare-feu
+  community.windows.win_firewall_rule:
+    name:      "windows_exporter — Prometheus"
+    localport: "{{ windows_exporter_port }}"
+    action:    allow
+    direction: in
+    protocol:  tcp
+    state:     present
+    enabled:   yes
+
+# ---- Démarrage et activation automatique ----
+- name: S'assurer que le service est démarré et en démarrage automatique
+  ansible.windows.win_service:
+    name:         windows_exporter
+    state:        started
+    start_mode:   auto
+
+# ---- Vérification ----
+- name: Attendre que l'endpoint /metrics réponde
+  ansible.windows.win_uri:
+    url:            "http://localhost:{{ windows_exporter_port }}/metrics"
+    method:         GET
+    status_code:    200
+    timeout:        30
+  register: metrics_check
+  retries:  5
+  delay:    5
+  until:    metrics_check.status_code == 200
+
+- name: Afficher la confirmation
+  ansible.builtin.debug:
+    msg: >
+      windows_exporter opérationnel sur {{ inventory_hostname }}:{{ windows_exporter_port }}
+      — Collecteurs : {{ wex_collectors }}

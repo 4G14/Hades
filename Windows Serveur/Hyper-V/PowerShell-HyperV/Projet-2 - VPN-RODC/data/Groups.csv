@@ -1,0 +1,9 @@
+﻿GroupName,Scope,Category,Description,Site
+GG-Direction,Global,Security,Groupe Direction,Paris
+GG-IT-Service,Global,Security,Groupe Service IT,Paris
+GG-Commercial,Global,Security,Groupe Commercial,Paris
+GG-RH,Global,Security,Groupe Ressources Humaines,Paris
+GG-Comptabilite,Global,Security,Groupe Comptabilité,Paris
+GG-Nantes-Users,Global,Security,Groupe Utilisateurs Nantes,Nantes
+DL-Partage-IT,DomainLocal,Security,Accès partage IT,Paris
+DL-Partage-Commercial,DomainLocal,Security,Accès partage Commercial,Paris

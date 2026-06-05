@@ -1,0 +1,94 @@
+---
+# ============================================================
+# Variables globales — Hôte Hyper-V Groupe 2
+# ============================================================
+
+# Groupe
+groupe_num: "2"
+groupe_id:  "G2"
+
+# Réseau
+lan_subnet:    "10.31.2.0/24"
+lan_gateway:   "10.31.2.254"
+dns_primary:   "10.31.2.11"
+dns_secondary: "10.31.2.12"
+
+# Domaine
+domain_name:    "G2-KAHN.local"
+domain_netbios: "G2-KAHN"
+
+# Switches virtuels
+switch_lan:
+  name: "SWITCH-LAN-VM2"
+  type: "Private"
+
+switch_wan:
+  name: "SWITCH-WAN"
+  type: "External"
+  nic:  "LAN-VM"
+
+# Chemins Hyper-V
+hyperv_root: "C:\\HYPER-V"
+iso_path:    "C:\\Binaires\\ISO\\en-us_windows_server_2022_updated_jan_2024_x64_dvd_2b7a0c9f.iso"
+csv_remote:  "C:\\HYPER-V\\VMs_G2.csv"
+
+# VM à créer
+vms_nouvelles:
+  - name:          "KAHN-G2-SRV1"
+    hostname:      "SRV1"
+    role:          "IIS"
+    ip:            "10.31.2.33"
+    prefix:        "24"
+    generation:    2
+    processors:    4
+    mem_startup:   "2GB"
+    mem_min:       "2GB"
+    mem_max:       "4GB"
+    dynamic_mem:   true
+    start_action:  "Start"
+    stop_action:   "ShutDown"
+    start_delay:   300
+    checkpoints:   false
+    nics:
+      - name:   "LAN1"
+        switch: "SWITCH-LAN-VM2"
+    disks:
+      - suffix:  "_Disk1.vhdx"
+        size_gb: 127
+      - suffix:  "_Disk2.vhdx"
+        size_gb: 127
+
+  - name:          "KAHN-G2-RTR"
+    hostname:      "RTR"
+    role:          "NAT Router / VPN"
+    ip:            "10.31.2.254"
+    prefix:        "24"
+    generation:    2
+    processors:    2
+    mem_startup:   "1GB"
+    mem_min:       "512MB"
+    mem_max:       "4GB"
+    dynamic_mem:   true
+    start_action:  "Start"
+    stop_action:   "ShutDown"
+    start_delay:   300
+    checkpoints:   false
+    nics:
+      - name:   "LAN1"
+        switch: "SWITCH-LAN-VM2"
+      - name:   "LAN2"
+        switch: "SWITCH-WAN"
+    disks:
+      - suffix:  "_Disk1.vhdx"
+        size_gb: 127
+
+# VM existantes à reconnecter sur SWITCH-LAN-VM2
+vms_to_reconnect:
+  - "G2-CL1"
+  - "G2-DC1"
+  - "G2-DC2"
+
+# VM à joindre au domaine
+vms_to_join:
+  - "KAHN-G2-SRV1"
+  - "KAHN-G2-RTR"

@@ -1,0 +1,23 @@
+---
+# Version de windows_exporter à installer
+windows_exporter_version: "0.25.1"
+
+# URL de téléchargement (GitHub Releases)
+windows_exporter_download_url: >-
+  https://github.com/prometheus-community/windows_exporter/releases/download/v{{ windows_exporter_version }}/windows_exporter-{{ windows_exporter_version }}-amd64.msi
+
+# Chemin d'installation local
+windows_exporter_install_path: "C:\\Program Files\\windows_exporter"
+windows_exporter_msi_dest:     "C:\\Temp\\windows_exporter.msi"
+
+# Port d'écoute
+windows_exporter_port: 9182
+
+# Collecteurs activés
+# hyper-v : métriques Hyper-V (uniquement utile sur HYPERV1)
+windows_exporter_collectors_hyperv: >-
+  cpu,memory,logical_disk,net,os,service,cs,system,textfile,hyperv
+
+# Pour les VM (pas de collecteur hyper-v)
+windows_exporter_collectors_vm: >-
+  cpu,memory,logical_disk,net,os,service,cs,system,textfile

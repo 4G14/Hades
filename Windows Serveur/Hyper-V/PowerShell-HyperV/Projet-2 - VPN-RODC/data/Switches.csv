@@ -1,0 +1,4 @@
+﻿SwitchName,SwitchType,NetAdapterName,AllowManagementOS,Description
+SWITCH-LAN-PARIS,Private,,,Réseau LAN site Paris (10.10.1.0/24)
+SWITCH-LAN-NANTES,Private,,,Réseau LAN site Nantes (10.10.2.0/24)
+SWITCH-WAN,Internal,,,Interconnexion WAN entre firewalls (VPN)

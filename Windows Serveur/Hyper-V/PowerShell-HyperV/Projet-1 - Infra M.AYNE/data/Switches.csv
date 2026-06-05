@@ -1,0 +1,3 @@
+﻿SwitchName,SwitchType,NetAdapterName,AllowManagementOS,Description
+SWITCH-LAN-VM2,Private,,,Reseau LAN interne des VM (10.31.2.0/24)
+SWITCH-WAN,External,LAN-VM,false,Acces WAN via la carte physique LAN-VM

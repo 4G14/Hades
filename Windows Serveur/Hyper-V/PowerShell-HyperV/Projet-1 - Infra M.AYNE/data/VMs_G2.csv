@@ -1,0 +1,5 @@
+VMName,OS,Hostname,ROLES,VMPath,VMNetworkAdapter,SwitchName,IPAddress,DynamicMemoryEnabled,MemoryStartupBytes,MemoryMinimumBytes,MemoryMaximumBytes,ProcessorCount,SnapshotLocation,SmartPagingFilePath,VHDPath,VHDSizeBytes,VMGeneration,AutomaticStartAction,AutomaticStopAction,AutomaticStartDelay,AutomaticCheckpointsEnabled,IntegrationServiceToDisable,IntegrationServiceToEnable
+KAHN-G2-SRV1,WIN2022-DATA-US-GUI,SRV1,IIS,C:\HYPER-V,LAN1,SWITCH-LAN-VM2,10.31.2.33/24,true,2GB,2GB,4GB,4,C:\HYPER-V\KAHN-G2-SRV1,C:\HYPER-V\KAHN-G2-SRV1,C:\HYPER-V\KAHN-G2-SRV1\KAHN-G2-SRV1_Disk1.vhdx,127GB,2,Start,ShutDown,300,false,Time Synchronization,Guest Service Interface
+KAHN-G2-SRV1,,,,,,,,,,,,,,,,C:\HYPER-V\KAHN-G2-SRV1\KAHN-G2-SRV1_Disk2.vhdx,127GB,,,,,,
+KAHN-G2-RTR,WIN2022-DATA-US-GUI,RTR,NAT Router / VPN,C:\HYPER-V,LAN1,SWITCH-LAN-VM2,10.31.2.254/24,true,1GB,512MB,4GB,2,C:\HYPER-V\KAHN-G2-RTR,C:\HYPER-V\KAHN-G2-RTR,C:\HYPER-V\KAHN-G2-RTR\KAHN-G2-RTR_Disk1.vhdx,127GB,2,Start,ShutDown,300,false,Time Synchronization,Guest Service Interface
+KAHN-G2-RTR,,,,,LAN2,SWITCH-WAN,DHCP,,,,,,,,,,,,,,,,

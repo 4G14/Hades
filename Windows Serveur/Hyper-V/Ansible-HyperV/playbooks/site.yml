@@ -1,0 +1,40 @@
+---
+# ============================================================
+# Playbook principal — Déploiement complet Hyper-V Groupe 2
+# Usage : ansible-playbook playbooks/site.yml --ask-vault-pass
+# ============================================================
+
+# Étape 1 — Switches virtuels (sur l'hôte Hyper-V)
+- name: "Étape 1 — Création des switches virtuels"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - hyperv_switches
+
+# Étape 2 — Création des VM (sur l'hôte Hyper-V)
+- name: "Étape 2 — Création des VM depuis le CSV"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - hyperv_vms
+
+# Étape 3 — Reconnexion NIC des VM existantes (sur l'hôte Hyper-V)
+- name: "Étape 3 — Reconnexion des cartes réseau"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - hyperv_network
+
+# Étape 4 — Jonction domaine (sur les nouvelles VM, après install OS)
+- name: "Étape 4 — Jonction au domaine G2-KAHN.local"
+  hosts: vm_nouvelles
+  gather_facts: false
+  roles:
+    - domain_join
+
+# Étape 5 — Supervision (windows_exporter sur tous les hôtes Windows)
+- name: "Étape 5 — Déploiement windows_exporter (Prometheus)"
+  hosts: hyperv_hosts:vm_existantes:vm_nouvelles
+  gather_facts: false
+  roles:
+    - windows_exporter

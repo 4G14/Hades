@@ -1,0 +1,10 @@
+﻿VMName,OS,Hostname,ROLES,VMPath,VMNetworkAdapter,SwitchName,IPAddress,DynamicMemoryEnabled,MemoryStartupBytes,MemoryMinimumBytes,MemoryMaximumBytes,ProcessorCount,SnapshotLocation,SmartPagingFilePath,VHDPath,VHDSizeBytes,VMGeneration,AutomaticStartAction,AutomaticStopAction,AutomaticStartDelay,AutomaticCheckpointsEnabled,IntegrationServiceToDisable,IntegrationServiceToEnable
+SRV-DC-PARIS,WIN2019-GUI,SRV-DC-PARIS,ADDS DC Principal,C:\HYPER-V,LAN1,SWITCH-LAN-PARIS,10.10.1.10/24,true,2GB,2GB,4GB,4,C:\HYPER-V\SRV-DC-PARIS,C:\HYPER-V\SRV-DC-PARIS,C:\HYPER-V\SRV-DC-PARIS\SRV-DC-PARIS_Disk1.vhdx,60GB,2,Start,ShutDown,300,false,Time Synchronization,Guest Service Interface
+SRV-DC-PARIS,,,,,,,,,,,,,,,,C:\HYPER-V\SRV-DC-PARIS\SRV-DC-PARIS_Disk2.vhdx,40GB,,,,,,
+SRV-RODC-NANTES,WIN2019-CORE,SRV-RODC-NANTES,ADDS RODC Core,C:\HYPER-V,LAN1,SWITCH-LAN-NANTES,10.10.2.10/24,true,2GB,1GB,4GB,2,C:\HYPER-V\SRV-RODC-NANTES,C:\HYPER-V\SRV-RODC-NANTES,C:\HYPER-V\SRV-RODC-NANTES\SRV-RODC-NANTES_Disk1.vhdx,60GB,2,Start,ShutDown,300,false,Time Synchronization,Guest Service Interface
+FW-PARIS,OPNsense,FW-PARIS,Firewall VPN Paris,C:\HYPER-V,LAN1,SWITCH-LAN-PARIS,,true,1GB,512MB,2GB,2,C:\HYPER-V\FW-PARIS,C:\HYPER-V\FW-PARIS,C:\HYPER-V\FW-PARIS\FW-PARIS_Disk1.vhdx,20GB,2,Start,ShutDown,120,false,,
+FW-PARIS,,,,,WAN,SWITCH-WAN,DHCP,,,,,,,,,,,,,,,,
+FW-NANTES,OPNsense,FW-NANTES,Firewall VPN Nantes,C:\HYPER-V,LAN1,SWITCH-LAN-NANTES,,true,1GB,512MB,2GB,2,C:\HYPER-V\FW-NANTES,C:\HYPER-V\FW-NANTES,C:\HYPER-V\FW-NANTES\FW-NANTES_Disk1.vhdx,20GB,2,Start,ShutDown,120,false,,
+FW-NANTES,,,,,WAN,SWITCH-WAN,DHCP,,,,,,,,,,,,,,,,
+CL-PARIS,WIN11,CL-PARIS,Client Paris,C:\HYPER-V,LAN1,SWITCH-LAN-PARIS,10.10.1.50/24,true,4GB,2GB,8GB,2,C:\HYPER-V\CL-PARIS,C:\HYPER-V\CL-PARIS,C:\HYPER-V\CL-PARIS\CL-PARIS_Disk1.vhdx,60GB,2,Start,ShutDown,300,false,,
+CL-NANTES,WIN11,CL-NANTES,Client Nantes (Ana Garcia),C:\HYPER-V,LAN1,SWITCH-LAN-NANTES,10.10.2.50/24,true,4GB,2GB,8GB,2,C:\HYPER-V\CL-NANTES,C:\HYPER-V\CL-NANTES,C:\HYPER-V\CL-NANTES\CL-NANTES_Disk1.vhdx,60GB,2,Start,ShutDown,300,false,,

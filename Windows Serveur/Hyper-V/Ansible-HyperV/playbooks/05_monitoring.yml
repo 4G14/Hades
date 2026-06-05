@@ -1,0 +1,35 @@
+---
+# ============================================================
+# Playbook — Déploiement windows_exporter
+# Installe l'exporter Prometheus sur tous les hôtes Windows
+#
+# Usage :
+#   ansible-playbook playbooks/05_monitoring.yml --ask-vault-pass
+#
+# Pour l'hôte Hyper-V seulement :
+#   ansible-playbook playbooks/05_monitoring.yml --limit hyperv_hosts --ask-vault-pass
+#
+# Pour les VM seulement :
+#   ansible-playbook playbooks/05_monitoring.yml --limit vm_nouvelles,vm_existantes --ask-vault-pass
+# ============================================================
+
+# Sur l'hôte Hyper-V (avec collecteur hyper-v activé)
+- name: "Monitoring — Installer windows_exporter sur HYPERV1"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - windows_exporter
+
+# Sur les VM existantes
+- name: "Monitoring — Installer windows_exporter sur les VM existantes"
+  hosts: vm_existantes
+  gather_facts: false
+  roles:
+    - windows_exporter
+
+# Sur les nouvelles VM (après installation OS)
+- name: "Monitoring — Installer windows_exporter sur les nouvelles VM"
+  hosts: vm_nouvelles
+  gather_facts: false
+  roles:
+    - windows_exporter

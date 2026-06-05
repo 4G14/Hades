@@ -1,0 +1,19 @@
+---
+# ============================================================
+# Variables communes à tous les groupes
+# Mots de passe sensibles → à stocker dans ansible-vault
+# ============================================================
+
+# Créer le fichier chiffré avec :
+#   ansible-vault create group_vars/vault.yml
+# Puis ajouter les variables suivantes dans vault.yml :
+#
+#   vault_hyperv_password:   "MotDePasseHYPERV1"
+#   vault_domain_password:   "MotDePasseDomaine"
+#   vault_new_vm_password:   "MotDePasseNouvellesVM"
+#
+# Appeler les playbooks avec :
+#   ansible-playbook playbooks/site.yml --ask-vault-pass
+
+ansible_winrm_connection_timeout: 30
+ansible_winrm_operation_timeout:  60

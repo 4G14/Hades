@@ -1,0 +1,9 @@
+---
+# Playbook partiel — Création des switches uniquement
+# Usage : ansible-playbook playbooks/01_switches.yml --ask-vault-pass
+
+- name: "Création des switches virtuels Hyper-V"
+  hosts: hyperv_hosts
+  gather_facts: false
+  roles:
+    - hyperv_switches

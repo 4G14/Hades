@@ -1,0 +1,52 @@
+---
+# ============================================================
+# Rôle : hyperv_switches
+# Crée SWITCH-LAN-VM2 (Private) et SWITCH-WAN (External)
+# ============================================================
+
+- name: Copier le script de création des switches
+  ansible.windows.win_copy:
+    src:  01_create_switches.ps1
+    dest: "{{ hyperv_root }}\\scripts\\01_create_switches.ps1"
+    force: yes
+
+- name: Vérifier si SWITCH-LAN-VM2 existe déjà
+  ansible.windows.win_shell: |
+    (Get-VMSwitch -Name "{{ switch_lan.name }}" -ErrorAction SilentlyContinue) -ne $null
+  register: switch_lan_exists
+  changed_when: false
+
+- name: Créer le switch Private SWITCH-LAN-VM2
+  ansible.windows.win_shell: |
+    New-VMSwitch -Name "{{ switch_lan.name }}" -SwitchType Private
+    Write-Output "Switch {{ switch_lan.name }} créé."
+  when: switch_lan_exists.stdout | trim == "False"
+  register: result_lan
+  notify: Afficher résultat switches
+
+- name: Vérifier si SWITCH-WAN existe déjà
+  ansible.windows.win_shell: |
+    (Get-VMSwitch -Name "{{ switch_wan.name }}" -ErrorAction SilentlyContinue) -ne $null
+  register: switch_wan_exists
+  changed_when: false
+
+- name: Créer le switch External SWITCH-WAN
+  ansible.windows.win_shell: |
+    New-VMSwitch -Name "{{ switch_wan.name }}" `
+                 -SwitchType External `
+                 -NetAdapterName "{{ switch_wan.nic }}" `
+                 -AllowManagementOS $false
+    Write-Output "Switch {{ switch_wan.name }} créé."
+  when: switch_wan_exists.stdout | trim == "False"
+  register: result_wan
+  notify: Afficher résultat switches
+
+- name: Lister les switches virtuels créés
+  ansible.windows.win_shell: |
+    Get-VMSwitch | Select-Object Name, SwitchType | ConvertTo-Json
+  register: switches_list
+  changed_when: false
+
+- name: Afficher la liste des switches
+  ansible.builtin.debug:
+    msg: "{{ switches_list.stdout | from_json }}"
